@@ -1,0 +1,5 @@
+apache-airflow==3.4.1
+kafka-python==2.2.15
+msal
+requests
+python-dotenv

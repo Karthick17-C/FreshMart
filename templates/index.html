@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FreshMart - Fresh Produce</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f8f1;
+            color: #243326;
+        }
+
+        header {
+            background: #237a42;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #00000012;
+        }
+
+        h2 {
+            color: #237a42;
+            margin-top: 10px;
+        }
+
+        .section-title {
+            border-bottom: 2px solid #e4eee2;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccd9ca;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: #237a42;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #185c30;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            display: none;
+        }
+
+        .success {
+            background: #e4f6e7;
+            color: #185c30;
+        }
+
+        .error {
+            background: #ffe7e7;
+            color: #a11c1c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #637467;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>FreshMart</h1>
+
+    <p>Fresh Fruits and Vegetables Delivered to Your Door</p>
+
+</header>
+
+
+<div class="container">
+
+    <h2>Place Your Order</h2>
+
+    <form id="orderForm">
+
+        <h3 class="section-title">Customer Details</h3>
+
+        <label>Customer Name</label>
+
+        <input
+            type="text"
+            name="customer_name"
+            placeholder="Enter your name"
+            required
+        >
+
+
+        <h3 class="section-title">Product Details</h3>
+
+        <label>Product Type</label>
+
+        <select name="product_type" required>
+
+            <option value="">Select Type</option>
+
+            <option value="Fruit">Fruit</option>
+
+            <option value="Vegetable">Vegetable</option>
+
+        </select>
+
+
+        <label>Product Name</label>
+
+        <input
+            type="text"
+            name="product_name"
+            placeholder="Example: Apple, Mango, Tomato"
+            required
+        >
+
+
+        <label>Quantity (kg)</label>
+
+        <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter quantity"
+            required
+        >
+
+
+        <h3 class="section-title">Delivery Details</h3>
+
+        <label>Mobile Number</label>
+
+        <input
+            type="tel"
+            name="delivery_phone"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            placeholder="10-digit mobile number"
+            required
+        >
+
+
+        <label>Delivery Address</label>
+
+        <textarea
+            name="delivery_address"
+            placeholder="Enter house number and street"
+            required
+        ></textarea>
+
+
+        <label>City</label>
+
+        <input
+            type="text"
+            name="city"
+            placeholder="Enter city"
+            required
+        >
+
+
+        <label>Pincode</label>
+
+        <input
+            type="text"
+            name="pincode"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            placeholder="Enter pincode"
+            required
+        >
+
+
+        <button type="submit">
+
+            Place Order
+
+        </button>
+
+    </form>
+
+
+    <div id="result"></div>
+
+</div>
+
+
+<footer>
+
+    FreshMart | Powered by Python and Apache Kafka
+
+</footer>
+
+
+<script>
+    // Submit order to FastAPI; the Kafka consumer writes accepted events to Excel.
+    document.getElementById("orderForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+        const result = document.getElementById("result");
+        result.style.display = "block";
+        result.className = "";
+        result.textContent = "Sending order to Kafka...";
+
+        try {
+            const response = await fetch("/place-order", {
+                method: "POST",
+                body: new FormData(this)
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.detail || "Order failed");
+
+            result.className = "success";
+            result.textContent =
+                "ORDER PLACED SUCCESSFULLY!\n\n" +
+                "Order ID: " + data.order.order_id + "\n" +
+                "Customer: " + data.order.customer_name + "\n" +
+                "Product: " + data.order.product_name + "\n" +
+                "Quantity: " + data.order.quantity + " kg\n" +
+                "Status: " + data.order.order_status + "\n" +
+                "Kafka Topic: " + data.kafka.topic + "\n" +
+                "Partition: " + data.kafka.partition + "\n" +
+                "Offset: " + data.kafka.offset + "\n\n" +
+                "The Excel workbook updates when the consumer processes this event.";
+            this.reset();
+        } catch (error) {
+            result.className = "error";
+            result.textContent = "ERROR: " + error.message;
+        }
+    });
+</script>
+
+</body>
+
+</html>

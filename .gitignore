@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+.env
+.env.*
+
+logs/
+airflow.db
+airflow.cfg
+
+orders.xlsx
+orders_backup.xlsx
+
+*.log
+.DS_Store
