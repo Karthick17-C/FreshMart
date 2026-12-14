@@ -8,10 +8,6 @@ import sys
 from airflow.sdk import dag, task
 
 
-# --------------------------------------------------
-# PROJECT CONFIGURATION
-# --------------------------------------------------
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 if str(PROJECT_ROOT) not in sys.path:
@@ -40,11 +36,6 @@ MAX_MESSAGES_PER_RUN = int(
 POLL_TIMEOUT_MS = int(
     os.getenv("FRESHMART_KAFKA_POLL_TIMEOUT_MS", "10000")
 )
-
-
-# --------------------------------------------------
-# AIRFLOW DAG
-# --------------------------------------------------
 
 @dag(
     dag_id="freshmart_kafka_to_excel",
@@ -138,12 +129,10 @@ def freshmart_kafka_to_excel():
                         f"offset={record.offset}"
                     )
 
-                    # Save order to local Excel workbook
                     result = append_order_to_local_excel(order)
 
                     print(result)
 
-                    # Commit Kafka offset only after Excel save succeeds
                     consumer.commit(
                         offsets={
                             topic_partition:
@@ -172,5 +161,4 @@ def freshmart_kafka_to_excel():
     consume_and_write_orders()
 
 
-# Register DAG
 freshmart_kafka_to_excel()
